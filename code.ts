@@ -27,7 +27,7 @@ function limitHashtags(description: string, maxHashtags: number = 5): string {
 figma.ui.onmessage = async (msg) => {
   if (msg.type === 'generate-text') {
     try {
-      const { topic, apiKey, numSlides } = msg;
+      const { topic, numSlides } = msg;
 
       // Validar que el proxy este configurado
      /*  if (PROXY_URL === 'TU_CLOUDFLARE_WORKER_URL_AQUI') {
@@ -50,7 +50,6 @@ figma.ui.onmessage = async (msg) => {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          apiKey: apiKey,
           prompt: prompt,
           numSlides: numSlides
         })

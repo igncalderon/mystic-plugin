@@ -1,6 +1,6 @@
 # AI Text Generator para TikTok - Plugin de Figma
 
-Plugin de Figma que genera textos automaticamente usando Claude AI para tus slideshows de TikTok.
+Plugin de Figma que genera textos automaticamente usando OpenAI para tus slideshows de TikTok.
 
 ## Instalacion Rapida (3 pasos)
 
@@ -34,6 +34,12 @@ npm run build
 
 Listo!
 
+## Variables de entorno
+
+1. Duplica `.env.example` como `.env` para guardar tu key localmente
+2. No subas `.env` a git (ya esta ignorado)
+3. Configura `OPENAI_API_KEY` como secret en Cloudflare Worker para produccion
+
 ---
 
 ## Como Usar
@@ -52,7 +58,6 @@ Listo!
 2. Ingresa:
    - Tema: "consejos para aumentar productividad"
    - Numero de slides: 6
-   - Tu API key de Claude (https://console.anthropic.com)
 3. Click **Generar Textos**
 
 Los textos se generaran automaticamente en tus capas!
@@ -62,7 +67,7 @@ Los textos se generaran automaticamente en tus capas!
 ## Costos
 
 - **Cloudflare Workers**: 100% GRATIS (hasta 100,000 requests/dia)
-- **Claude API**: ~$0.01-0.03 por video (muy barato)
+- **OpenAI API**: costo variable segun modelo/tokens
 - **Total por 100 videos**: ~$2 USD
 
 ---
@@ -79,8 +84,8 @@ Los textos se generaran automaticamente en tus capas!
 - O selecciona los frames antes de ejecutar el plugin
 
 ### "API Error: 401"
-- Verifica que tu API key de Claude sea correcta
-- Genera una nueva en https://console.anthropic.com
+- Verifica que el secret `OPENAI_API_KEY` este bien configurado en Cloudflare Worker
+- Genera una nueva en https://platform.openai.com/api-keys
 
 ### "Network error"
 - Verifica que tu Cloudflare Worker este desplegado
@@ -91,7 +96,7 @@ Los textos se generaran automaticamente en tus capas!
 ## Seguridad
 
 - Tu API key NUNCA se almacena en el proxy
-- El proxy solo retransmite la llamada a Claude API
+- El proxy solo retransmite la llamada a OpenAI API
 - Todo el codigo es open source y auditable
 
 ---
@@ -113,10 +118,10 @@ Luego en Figma: **Plugins → Development → Reload plugin**
 
 Edita `code.ts` linea 23 para cambiar el estilo de los textos generados.
 
-### Usar OpenAI en vez de Claude
+### Cambiar modelo de OpenAI
 
-1. Modifica `cloudflare-worker.js` para llamar a OpenAI API
-2. Actualiza el formato del request
+1. Modifica `cloudflare-worker.js` para cambiar el modelo
+2. Actualiza parametros como `temperature` o `max_tokens`
 3. Redespliega el worker
 
 ---
@@ -149,7 +154,7 @@ vs. 20+ minutos haciendolo manual!
 Si algo no funciona:
 1. Revisa `DEPLOY_PROXY.md` y verifica que el proxy este bien configurado
 2. Abre la consola de Figma (Help → Toggle Developer Console) y busca errores
-3. Verifica que tengas creditos en tu cuenta de Claude
+3. Verifica que tengas creditos en tu cuenta de OpenAI
 
 ---
 

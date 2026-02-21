@@ -1,12 +1,13 @@
 // Cloudflare Worker - Proxy para OpenAI API
-// Despliega esto en Cloudflare Workers (gratis)
-// Configurado para usar GPT-4o (el modelo más avanzado) para generar contenido viral de tarot/astrología
+// Configurado para usar OPENAI_API_KEY desde variables de entorno del Worker
 
-addEventListener('fetch', event => {
-  event.respondWith(handleRequest(event.request))
-})
+export default {
+  async fetch(request, env) {
+    return handleRequest(request, env)
+  }
+}
 
-async function handleRequest(request) {
+async function handleRequest(request, env) {
   // Headers CORS
   const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -35,12 +36,14 @@ async function handleRequest(request) {
     console.log('Received body:', body)
 
     const { apiKey, prompt, numSlides } = body
+    const workerApiKey = env && env.OPENAI_API_KEY ? env.OPENAI_API_KEY : null
+    const effectiveApiKey = workerApiKey || apiKey
 
-    if (!apiKey || !prompt) {
+    if (!effectiveApiKey || !prompt) {
       return new Response(JSON.stringify({
         error: 'Missing parameters',
         received: {
-          hasApiKey: !!apiKey,
+          hasApiKey: !!effectiveApiKey,
           hasPrompt: !!prompt,
           hasNumSlides: !!numSlides,
           keys: Object.keys(body)
@@ -59,7 +62,7 @@ async function handleRequest(request) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
+        'Authorization': `Bearer ${effectiveApiKey}`
       },
       body: JSON.stringify({
         model: 'gpt-4o', // Usando el modelo más reciente y potente

@@ -185,17 +185,6 @@
         <option value="7">7 slides</option>
       </select>
 
-      <label for="apiKey">OpenAI API Key:</label>
-      <input
-        type="password"
-        id="apiKey"
-        placeholder="sk-proj-..."
-        required
-      >
-      <div class="help-text">
-        Consigue tu API key en: <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>
-      </div>
-
       <div class="button-group">
         <button type="submit" class="btn-primary" id="generateBtn">
           Generar Textos
@@ -213,25 +202,20 @@
   <script>
     const form = document.getElementById('form');
     const topicInput = document.getElementById('topic');
-    const apiKeyInput = document.getElementById('apiKey');
     const numSlidesSelect = document.getElementById('numSlides');
     const generateBtn = document.getElementById('generateBtn');
     const cancelBtn = document.getElementById('cancelBtn');
     const status = document.getElementById('status');
     const preview = document.getElementById('preview');
 
-    // No hardcodear secretos en el código fuente
-    apiKeyInput.value = '';
-
     form.addEventListener('submit', function(e) {
       e.preventDefault();
 
       const topic = topicInput.value.trim();
-      const apiKey = apiKeyInput.value.trim();
       const numSlides = parseInt(numSlidesSelect.value);
 
-      if (!topic || !apiKey) {
-        showStatus('error', 'Por favor completa todos los campos');
+      if (!topic) {
+        showStatus('error', 'Por favor completa el tema del video');
         return;
       }
 
@@ -245,7 +229,6 @@
         pluginMessage: {
           type: 'generate-text',
           topic: topic,
-          apiKey: apiKey,
           numSlides: numSlides
         }
       }, '*');

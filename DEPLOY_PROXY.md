@@ -23,6 +23,14 @@ El plugin necesita un proxy debido a limitaciones de CORS en Figma. Aqui esta co
 3. **Copia y pega** el contenido del archivo `cloudflare-worker.js`
 4. Click en **Save and Deploy**
 
+## Paso 3.1: Configurar la API key en el Worker (recomendado)
+
+1. En el Worker, ve a **Settings → Variables and Secrets**
+2. Crea un secret llamado: `OPENAI_API_KEY`
+3. Pega tu key real de OpenAI y guarda
+
+Con esto, el plugin no necesita pedir la API key en la UI.
+
 ## Paso 4: Copiar la URL
 
 1. Veras algo como: `https://figma-claude-proxy.TU-USUARIO.workers.dev`
@@ -43,9 +51,9 @@ Ahora el plugin funcionara correctamente.
 
 ## Seguridad
 
-- Tu API key NUNCA se almacena en el proxy
-- El proxy solo re-transmite la llamada a Claude API
-- Cloudflare no guarda logs de las API keys por defecto
+- Tu API key vive en un secret del Worker (no en el plugin)
+- El proxy solo re-transmite la llamada a OpenAI API
+- Evita hardcodear keys en `ui.html` o `code.ts`
 
 ## Costos
 
