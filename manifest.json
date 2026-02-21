@@ -1,0 +1,15 @@
+{
+  "name": "AI Text Generator for TikTok",
+  "id": "ai-text-generator-tiktok",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": [
+      "https://api.anthropic.com",
+      "https://api.openai.com",
+      "https://bitter-dust-f755.igui2301.workers.dev"
+    ]
+  }
+}

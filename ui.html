@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 16px;
+      background: #f5f5f5;
+    }
+
+    .container {
+      max-width: 400px;
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: #333;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #555;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #0066ff;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #0066ff;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #0052cc;
+    }
+
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #e0e0e0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #d0d0d0;
+    }
+
+    .status {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .status.loading {
+      background: #fff3cd;
+      color: #856404;
+      display: block;
+    }
+
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      display: block;
+    }
+
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      display: block;
+    }
+
+    .tips-preview {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 4px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .tips-preview p {
+      font-size: 12px;
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    .help-text {
+      font-size: 11px;
+      color: #888;
+      margin-top: -12px;
+      margin-bottom: 16px;
+    }
+
+    .info-box {
+      background: #e7f3ff;
+      border-left: 3px solid #0066ff;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: #004085;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🔮 Generador de Contenido Viral - Tarot & Astrología</h2>
+
+    <div class="info-box">
+      <strong>Instrucciones:</strong><br>
+      1. Renombra capas: "Slide 1-7", "Title", "Description"<br>
+      2. O selecciona los frames antes de generar<br>
+      3. Ingresa el tema místico y genera contenido viral
+    </div>
+
+    <form id="form">
+      <label for="topic">Tema del video:</label>
+      <input
+        type="text"
+        id="topic"
+        placeholder="Ej: señales del universo, compatibilidad zodiacal, rituales luna llena"
+        required
+      >
+
+      <label for="numSlides">Número de slides:</label>
+      <select id="numSlides">
+        <option value="1">1 slide</option>
+        <option value="2">2 slides</option>
+        <option value="3">3 slides</option>
+        <option value="4">4 slides</option>
+        <option value="5">5 slides</option>
+        <option value="6" selected>6 slides</option>
+        <option value="7">7 slides</option>
+      </select>
+
+      <label for="apiKey">OpenAI API Key:</label>
+      <input
+        type="password"
+        id="apiKey"
+        placeholder="sk-proj-..."
+        required
+      >
+      <div class="help-text">
+        Consigue tu API key en: <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="btn-primary" id="generateBtn">
+          Generar Textos
+        </button>
+        <button type="button" class="btn-secondary" id="cancelBtn">
+          Cancelar
+        </button>
+      </div>
+    </form>
+
+    <div id="status" class="status"></div>
+    <div id="preview" class="tips-preview" style="display: none;"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const topicInput = document.getElementById('topic');
+    const apiKeyInput = document.getElementById('apiKey');
+    const numSlidesSelect = document.getElementById('numSlides');
+    const generateBtn = document.getElementById('generateBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const status = document.getElementById('status');
+    const preview = document.getElementById('preview');
+
+    // No hardcodear secretos en el código fuente
+    apiKeyInput.value = '';
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const topic = topicInput.value.trim();
+      const apiKey = apiKeyInput.value.trim();
+      const numSlides = parseInt(numSlidesSelect.value);
+
+      if (!topic || !apiKey) {
+        showStatus('error', 'Por favor completa todos los campos');
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = 'Generando...';
+      showStatus('loading', '🔄 Generando textos con IA...');
+      preview.style.display = 'none';
+
+      // Enviar al plugin para que haga el fetch
+      parent.postMessage({
+        pluginMessage: {
+          type: 'generate-text',
+          topic: topic,
+          apiKey: apiKey,
+          numSlides: numSlides
+        }
+      }, '*');
+    });
+
+    cancelBtn.addEventListener('click', function() {
+      parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
+    });
+
+    // Escuchar mensajes desde el plugin
+    window.onmessage = function(event) {
+      const msg = event.data.pluginMessage;
+
+      if (msg && msg.type === 'success') {
+        showStatus('success', '✅ ' + msg.message);
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'Generar Textos';
+
+        // Mostrar preview completo
+        let previewHTML = '';
+
+        if (msg.title) {
+          previewHTML += '<strong>TÍTULO:</strong><br>';
+          previewHTML += '<p style="color: #666; font-style: italic;">' + msg.title + '</p><br>';
+        }
+
+        if (msg.tips && msg.tips.length > 0) {
+          previewHTML += '<strong>SLIDES:</strong><br>';
+          for (let i = 0; i < msg.tips.length; i++) {
+            previewHTML += '<p><b>' + (i + 1) + '.</b> ' + msg.tips[i] + '</p>';
+          }
+        }
+
+        if (msg.description) {
+          previewHTML += '<br><strong>DESCRIPCIÓN:</strong><br>';
+          previewHTML += '<p style="color: #666;">' + msg.description + '</p>';
+        }
+
+        if (previewHTML) {
+          preview.innerHTML = previewHTML;
+          preview.style.display = 'block';
+        }
+      }
+
+      if (msg && msg.type === 'error') {
+        showStatus('error', '❌ ' + msg.message);
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'Generar Textos';
+      }
+    };
+
+    function showStatus(type, message) {
+      status.className = 'status ' + type;
+      status.textContent = message;
+    }
+  </script>
+</body>
+</html>

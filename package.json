@@ -1,0 +1,13 @@
+{
+  "name": "tarot-astrology-content-generator",
+  "version": "1.0.0",
+  "description": "Plugin de Figma para generar contenido viral de tarot y astrología con OpenAI GPT-4o",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.91.0",
+    "typescript": "^5.3.3"
+  }
+}
