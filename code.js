@@ -18,21 +18,163 @@ function limitHashtags(description, maxHashtags = 5) {
         .join(' ')
         .trim();
 }
+// Biblioteca de hooks virales probados
+const viralHooks = {
+    temporal: [
+        "esto está pasando justo ahora y necesitas saberlo",
+        "si ves esto hoy no es casualidad",
+        "antes de que termine el mes esto va a pasar",
+        "algo grande viene en las próximas 48 horas",
+        "el universo tiene un mensaje urgente para ti",
+        "mira la hora justo ahora tiene un significado",
+        "esta semana cambia todo para tu signo"
+    ],
+    revelador: [
+        "nadie habla de esto pero todos lo viven",
+        "el secreto que tu signo no quiere que sepas",
+        "por fin alguien te lo va a decir",
+        "la verdad sobre lo que sientes últimamente",
+        "tres cosas que no sabías sobre tu carta natal",
+        "lo que el tarot revela y nadie cuenta",
+        "por qué siempre te pasa lo mismo según tu signo"
+    ],
+    personal: [
+        "sé que últimamente has sentido que algo cambia",
+        "esa persona está pensando esto de ti",
+        "tu energía está pidiendo esto a gritos",
+        "el universo me susurró algo sobre ti",
+        "cuando leas esto vas a entender todo",
+        "hay una razón por la que no puedes dormir",
+        "tu intuición tenía razón todo este tiempo"
+    ],
+    urgente: [
+        "para antes de seguir scrolleando",
+        "guarda esto antes de que lo olvides",
+        "no todos están listos para esta verdad",
+        "esto no es para todos solo para quien debe verlo",
+        "lee esto dos veces para que funcione",
+        "si resuena contigo algo va a cambiar",
+        "el tarot nunca miente sobre esto"
+    ],
+    misterioso: [
+        "hay señales que solo algunos pueden ver",
+        "tu ángel guardián intenta decirte algo",
+        "el número que más ves tiene un mensaje",
+        "los sueños repetitivos no son coincidencia",
+        "esa sensación extraña tiene una explicación"
+    ]
+};
+// Función para obtener un hook aleatorio
+function getRandomHook() {
+    const categories = Object.keys(viralHooks);
+    const randomCategory = categories[Math.floor(Math.random() * categories.length)];
+    const hooks = viralHooks[randomCategory];
+    return hooks[Math.floor(Math.random() * hooks.length)];
+}
+// Función para calcular palabras según cantidad de slides
+function getWordRanges(numSlides) {
+    if (numSlides <= 4) {
+        return { hook: "20-30 palabras", body: "50-70 palabras" };
+    }
+    else if (numSlides === 5) {
+        return { hook: "20-25 palabras", body: "40-60 palabras" };
+    }
+    else {
+        return { hook: "20-25 palabras", body: "35-50 palabras" };
+    }
+}
+// Configuraciones por tipo de contenido
+const contentStyles = {
+    prediccion: {
+        emphasis: "Enfócate en urgencia temporal y eventos próximos. Sé específico con tiempos y fechas.",
+        temperature: 0.7
+    },
+    storytime: {
+        emphasis: "Narra una experiencia personal relatable. Construye suspenso naturalmente.",
+        temperature: 0.75
+    },
+    ritual: {
+        emphasis: "Sé misterioso sobre el proceso. Crea intriga sobre los resultados.",
+        temperature: 0.65
+    },
+    compatibilidad: {
+        emphasis: "Genera tensión romántica/relacional. Usa verdades incómodas pero constructivas.",
+        temperature: 0.7
+    },
+    señales: {
+        emphasis: "Lista señales específicas. Cada una más reveladora que la anterior.",
+        temperature: 0.7
+    },
+    auto: {
+        emphasis: "",
+        temperature: 0.7
+    }
+};
+// Configuraciones por intensidad
+const intensitySettings = {
+    suave: {
+        style: "Tono reflexivo y minimalista. Sin prisa, más contemplativo.",
+        urgency: "Sutil, como una sugerencia gentil del universo."
+    },
+    medio: {
+        style: "Balance entre engagement y autenticidad. Intrigante pero creíble.",
+        urgency: "Importancia moderada, vale la pena prestar atención."
+    },
+    alto: {
+        style: "Máximo engagement. Cada palabra cuenta para retener atención.",
+        urgency: "Urgente y crucial. Como si el universo gritara una señal."
+    }
+};
 // Escuchar mensajes desde el UI
 figma.ui.onmessage = async (msg) => {
     if (msg.type === 'generate-text') {
         try {
-            const { topic, numSlides } = msg;
+            const { topic, numSlides, contentType = 'auto', intensity = 'medio' } = msg;
             // Validar que el proxy este configurado
             /*  if (PROXY_URL === 'TU_CLOUDFLARE_WORKER_URL_AQUI') {
                throw new Error('Debes configurar el PROXY_URL primero. Lee DEPLOY_PROXY.md');
              } */
             console.log('Generando textos para:', topic);
-            // Construir el prompt para contenido viral de tarot/astrología
-            const slideInstructions = numSlides === 1
-                ? '- Write 1 subtle hook only: MAXIMUM 15-20 words - ONE complete sentence, soft but intriguing'
-                : '- Write ' + numSlides + ' numbered slides\n- SLIDE 1 (HOOK): MAXIMUM 20-25 words - ONE complete sentence, soft but intriguing\n- SLIDES 2-' + numSlides + ': Each slide is ONE complete sentence, 40-70 words, casual and flowing';
-            const prompt = 'Generate content for a viral TikTok video about: "' + topic + '".\n\nGENERATE 3 SECTIONS:\n\nSECTION 1 - TITLE (for TikTok post title):\n- MAXIMUM 10 words (can be less)\n- Can be just emojis or emojis with few words\n- Catchy, intriguing, makes people want to watch\n- Examples: "✨", "wait for it", "nadie habla de esto", "🕯️ ritual time"\n\nSECTION 2 - SLIDES (' + numSlides + ' slides for the video):\n' + slideInstructions + '\n- EVERYTHING in lowercase (no capitals ever)\n- NO emojis in slides\n- Each slide must be ONE complete sentence (no ellipsis or trailing dots)\n- Casual, conversational, like texting a close friend\n- Minimalist aesthetic: clear sentences with natural flow\n- Hook must be intriguing but understated\n- Hook examples: "el universo me susurró algo importante", "nunca ignores esta carta del tarot", "algo que nadie te dice sobre tu signo"\n\nSECTION 3 - DESCRIPTION (caption for TikTok):\n- Short caption (20-40 words)\n- Include 3-5 relevant hashtags at the end\n- Casual tone, can include emojis\n- Should complement the video without repeating it\n- Example: "esto me lo enseñó mi abuela y nunca falla, comparte si te resonó 🤍 #tarot #astrologia #espiritualidad #manifestacion"\n\nCONTEXT: Create aesthetic minimalist spiritual content about tarot, astrology, zodiac signs, moon phases. Think clean, casual, effortless but profound. Like a quiet conversation with the universe.\n\nAESTHETIC STYLE:\n- soft, intimate, whispered secrets\n- ONE complete sentence per slide, no ellipsis\n- simple words, profound meaning\n- like journal entries or late night thoughts\n- vulnerable but not dramatic\n- mysterious but approachable\n- think: beige aesthetic, candles, crystals, morning light\n\nCONTENT FLOW:\n- each slide flows naturally into the next\n- no forced drama, just natural curiosity\n- specific details told casually in complete sentences\n- personal stories but relatable\n- insights that feel like gentle revelations\n- Write in Spanish if the topic is in Spanish, English if in English\n\nExample output for "señales del universo":\n1. el universo te habla pero casi nadie escucha\n\n2. empecé a ver 111 en todos lados como en el reloj y las matrículas. los números angelicales son mensajes reales del universo. el 111 significa que tus pensamientos se están manifestando ahora mismo.\n\n3. tres personas mencionaron australia en una semana sin ninguna razón. mi jefe primero, luego un extraño en el café y después mi prima. dos meses después llegó una oferta laboral de australia.\n\n4. soñé con mi abuela dándome rosas blancas muy hermosas. al despertar había una rosa blanca en mi balcón sin explicación. las rosas blancas significan que están en paz y te cuidan siempre.\n\n5. el colgado salió cinco días seguidos en mis cartas del tarot. siempre aparecía invertido y era imposible ignorarlo. significa resistencia al cambio necesario así que me mudé.\n\n6. si algo de esto resuena contigo presta mucha atención. el universo no grita sino que susurra suavemente. cuando aprendes su lenguaje todo empieza a tener sentido.';
+            // Obtener rangos de palabras dinámicos
+            const wordRanges = getWordRanges(numSlides);
+            const hookExample = getRandomHook();
+            // Obtener configuraciones de estilo
+            const contentStyle = contentStyles[contentType] || contentStyles.auto;
+            const intensitySetting = intensitySettings[intensity] || intensitySettings.medio;
+            // Construir prompt simplificado y flexible
+            const prompt = `Genera contenido viral de TikTok sobre: "${topic}"
+
+${contentStyle.emphasis ? `ENFOQUE ESPECÍFICO: ${contentStyle.emphasis}` : ''}
+ESTILO: ${intensitySetting.style}
+NIVEL DE URGENCIA: ${intensitySetting.urgency}
+
+GENERA 3 SECCIONES OBLIGATORIAS:
+
+SECCIÓN 1 - TÍTULO (para el post de TikTok):
+- Máximo 10 palabras
+- Puede ser solo emojis o emojis con pocas palabras
+- Ejemplos: "✨", "espera esto", "nadie habla de esto", "🕯️"
+
+SECCIÓN 2 - SLIDES (${numSlides} slides numerados):
+- ${numSlides} slides numerados del 1 al ${numSlides}
+- Slide 1 (HOOK): ${wordRanges.hook}, una sola oración completa
+- Slides 2-${numSlides}: ${wordRanges.body} cada uno, una oración completa por slide
+- TODO en minúsculas, sin emojis
+- Ejemplo de hook viral: "${hookExample}"
+- Cada slide debe fluir naturalmente al siguiente
+- Distribuye el contenido de forma orgánica en los ${numSlides} slides
+
+SECCIÓN 3 - DESCRIPCIÓN (caption de TikTok):
+- 20-40 palabras
+- 3-5 hashtags máximo al final
+- Tono casual con emojis permitidos
+
+IMPORTANTE:
+- Adapta el contenido naturalmente a ${numSlides} slides
+- No fuerces estructuras, deja que fluya
+- Mantén tensión y curiosidad en cada slide
+- El último slide debe cerrar con poder
+- Usa español neutro (entendible para toda Latinoamérica y España)`;
             // Llamar al proxy en vez de directamente a Claude
             const response = await fetch(PROXY_URL, {
                 method: 'POST',
