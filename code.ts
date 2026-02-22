@@ -173,6 +173,7 @@ SECCIÓN 2 - SLIDES (${numSlides} slides numerados):
 - Slide 1 (HOOK): ${wordRanges.hook}, una sola oración completa
 - Slides 2-${numSlides}: ${wordRanges.body} cada uno, una oración completa por slide
 - TODO en minúsculas, sin emojis
+- IMPORTANTE: NO uses comillas ("") alrededor del contenido
 - Ejemplo de hook viral: "${hookExample}"
 - Cada slide debe fluir naturalmente al siguiente
 - Distribuye el contenido de forma orgánica en los ${numSlides} slides
@@ -210,16 +211,28 @@ IMPORTANTE:
       const data = await response.json();
       const generatedText = data.content[0].text;
 
-      // Parsear el contenido generado en secciones
-      const sections = generatedText.split(/SECTION \d+ - /);
+      // Parsear el contenido generado en secciones - mejorado para ser más flexible
+      const sections = generatedText.split(/SECCI[ÓO]N \d+ - /i);
 
-      // Extraer título
+      // Extraer título - buscar de múltiples formas
       let title = '';
-      const titleSection = sections.find((s: string) => s.includes('TITLE'));
+      const titleSection = sections.find((s: string) => s.toUpperCase().includes('TÍTULO') || s.toUpperCase().includes('TITLE'));
       if (titleSection) {
-        const titleMatch = titleSection.match(/(?:TITLE.*?\n)([\s\S]*?)(?:\n\n|$)/);
-        if (titleMatch) {
-          title = titleMatch[1].trim();
+        // Buscar el contenido después de TÍTULO/TITLE
+        const lines = titleSection.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (line && !line.toUpperCase().includes('TÍTULO') && !line.toUpperCase().includes('TITLE') && !line.startsWith('-')) {
+            title = line;
+            // Remover comillas si existen
+            if (title.startsWith('"') && title.endsWith('"')) {
+              title = title.slice(1, -1);
+            }
+            if (title.startsWith("'") && title.endsWith("'")) {
+              title = title.slice(1, -1);
+            }
+            break;
+          }
         }
       }
 
@@ -227,23 +240,53 @@ IMPORTANTE:
       const tips = generatedText
         .split('\n')
         .filter((line: string) => line.trim().match(/^\d+\./))
-        .map((line: string) => line.replace(/^\d+\.\s*/, '').trim());
+        .map((line: string) => {
+          // Remover el número y punto inicial
+          let content = line.replace(/^\d+\.\s*/, '').trim();
+          // Remover comillas al inicio y final si existen
+          if (content.startsWith('"') && content.endsWith('"')) {
+            content = content.slice(1, -1);
+          }
+          // También remover comillas simples si existen
+          if (content.startsWith("'") && content.endsWith("'")) {
+            content = content.slice(1, -1);
+          }
+          return content.trim();
+        });
 
       if (tips.length === 0) {
         throw new Error('No se pudieron generar los slides');
       }
 
-      // Extraer descripción/caption
+      // Extraer descripción/caption - mejorado para ser más flexible
       let description = '';
-      const descSection = sections.find((s: string) => s.includes('DESCRIPTION'));
+      const descSection = sections.find((s: string) => s.toUpperCase().includes('DESCRIPCIÓN') || s.toUpperCase().includes('DESCRIPTION'));
       if (descSection) {
-        const descMatch = descSection.match(/(?:DESCRIPTION.*?\n)([\s\S]*)$/);
-        if (descMatch) {
-          description = limitHashtags(descMatch[1].trim(), 5);
+        // Buscar el contenido después de DESCRIPCIÓN/DESCRIPTION
+        const lines = descSection.split('\n');
+        const descLines = [];
+        let foundContent = false;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (line && !line.toUpperCase().includes('DESCRIPCIÓN') && !line.toUpperCase().includes('DESCRIPTION') && !line.startsWith('-')) {
+            foundContent = true;
+            descLines.push(line);
+          }
+        }
+
+        if (foundContent) {
+          let desc = descLines.join(' ').trim();
+          // Remover comillas si existen
+          if (desc.startsWith('"') && desc.endsWith('"')) {
+            desc = desc.slice(1, -1);
+          }
+          if (desc.startsWith("'") && desc.endsWith("'")) {
+            desc = desc.slice(1, -1);
+          }
+          description = limitHashtags(desc, 5);
         }
       }
-
-      console.log('Contenido generado:', { title, tips, description });
 
       // Buscar text nodes en la seleccion o en toda la pagina
       const nodes = figma.currentPage.selection.length > 0
@@ -309,14 +352,12 @@ IMPORTANTE:
       if (titleNode && title) {
         await figma.loadFontAsync(titleNode.fontName as FontName);
         titleNode.characters = title;
-        console.log('Title aplicado:', title);
       }
 
       // Aplicar descripción si existe el nodo
       if (descriptionNode && description) {
         await figma.loadFontAsync(descriptionNode.fontName as FontName);
         descriptionNode.characters = description;
-        console.log('Description aplicada:', description);
       }
 
       // Aplicar los textos de slides en orden numerico
