@@ -42,14 +42,8 @@ const hookGuidelines = {
 };
 
 // Función para calcular palabras según cantidad de slides
-function getWordRanges(numSlides: number): { hook: string; body: string } {
-  if (numSlides <= 4) {
-    return { hook: "20-30 palabras", body: "50-70 palabras" };
-  } else if (numSlides === 5) {
-    return { hook: "20-25 palabras", body: "40-60 palabras" };
-  } else {
-    return { hook: "20-25 palabras", body: "35-50 palabras" };
-  }
+function getWordRanges(_numSlides: number): { hook: string; body: string } {
+  return { hook: "15-20 palabras", body: "40-50 palabras" };
 }
 
 // Configuraciones por tipo de contenido
@@ -132,17 +126,13 @@ SECCIÓN 1 - TÍTULO (para el post de TikTok):
 
 SECCIÓN 2 - SLIDES (${numSlides} slides numerados):
 - ${numSlides} slides numerados del 1 al ${numSlides}
-- Slide 1 (HOOK): ${wordRanges.hook}, una sola oración completa
-- CARACTERÍSTICAS DEL HOOK:
-  * Crear tensión narrativa desde la primera palabra
-  * Usar especificidad numérica cuando sea relevante
-  * Implicar conocimiento oculto o revelación inminente
-  * Conectar lo cósmico con experiencias cotidianas
-  * Sugerir patrones o sincronicidades
-- EVITAR EN EL HOOK:
-  * Frases sobre casualidad o "no es coincidencia"
-  * Referencias a "justo ahora" o "en este momento"
-  * Preguntas o clichés espirituales comunes
+- Slide 1 (HOOK): ${wordRanges.hook} máximo, una sola frase, sin punto final
+- REGLAS DEL HOOK:
+  * Breve y demoledor — cada palabra tiene que pesar
+  * Sin preguntas, sin "si ves esto", sin "no es coincidencia"
+  * Arranca directo en la temática, sin introducción
+  * Genera tensión o intriga inmediata, sin explicar nada
+  * Nada de clichés espirituales ni frases genéricas
 - Slides 2-${numSlides}: ${wordRanges.body} cada uno, una oración completa por slide
 - TODO en minúsculas, sin emojis
 - NO uses comillas ("") alrededor del contenido
