@@ -23,60 +23,23 @@ function limitHashtags(description: string, maxHashtags: number = 5): string {
     .trim();
 }
 
-// Biblioteca de hooks virales probados
-const viralHooks = {
-  temporal: [
-    "esto está pasando justo ahora y necesitas saberlo",
-    "si ves esto hoy no es casualidad",
-    "antes de que termine el mes esto va a pasar",
-    "algo grande viene en las próximas 48 horas",
-    "el universo tiene un mensaje urgente para ti",
-    "mira la hora justo ahora tiene un significado",
-    "esta semana cambia todo para tu signo"
+// Características de hooks virales efectivos (sin ejemplos específicos)
+const hookGuidelines = {
+  estructura: [
+    "Crear tensión narrativa desde la primera palabra",
+    "Usar especificidad numérica (3 señales, 7 años, etc.)",
+    "Implicar conocimiento oculto o revelación inminente",
+    "Conectar lo cósmico con lo cotidiano",
+    "Sugerir patrones o sincronicidades"
   ],
-  revelador: [
-    "nadie habla de esto pero todos lo viven",
-    "el secreto que tu signo no quiere que sepas",
-    "por fin alguien te lo va a decir",
-    "la verdad sobre lo que sientes últimamente",
-    "tres cosas que no sabías sobre tu carta natal",
-    "lo que el tarot revela y nadie cuenta",
-    "por qué siempre te pasa lo mismo según tu signo"
-  ],
-  personal: [
-    "sé que últimamente has sentido que algo cambia",
-    "esa persona está pensando esto de ti",
-    "tu energía está pidiendo esto a gritos",
-    "el universo me susurró algo sobre ti",
-    "cuando leas esto vas a entender todo",
-    "hay una razón por la que no puedes dormir",
-    "tu intuición tenía razón todo este tiempo"
-  ],
-  urgente: [
-    "para antes de seguir scrolleando",
-    "guarda esto antes de que lo olvides",
-    "no todos están listos para esta verdad",
-    "esto no es para todos solo para quien debe verlo",
-    "lee esto dos veces para que funcione",
-    "si resuena contigo algo va a cambiar",
-    "el tarot nunca miente sobre esto"
-  ],
-  misterioso: [
-    "hay señales que solo algunos pueden ver",
-    "tu ángel guardián intenta decirte algo",
-    "el número que más ves tiene un mensaje",
-    "los sueños repetitivos no son coincidencia",
-    "esa sensación extraña tiene una explicación"
+  evitar: [
+    "Frases genéricas sobre casualidad",
+    "Referencias directas a 'justo ahora' o 'en este momento'",
+    "Preguntas directas al usuario",
+    "Promesas vagas sin especificidad",
+    "Clichés espirituales muy usados"
   ]
 };
-
-// Función para obtener un hook aleatorio
-function getRandomHook(): string {
-  const categories = Object.keys(viralHooks) as Array<keyof typeof viralHooks>;
-  const randomCategory = categories[Math.floor(Math.random() * categories.length)];
-  const hooks = viralHooks[randomCategory];
-  return hooks[Math.floor(Math.random() * hooks.length)];
-}
 
 // Función para calcular palabras según cantidad de slides
 function getWordRanges(numSlides: number): { hook: string; body: string } {
@@ -148,7 +111,6 @@ figma.ui.onmessage = async (msg) => {
 
       // Obtener rangos de palabras dinámicos
       const wordRanges = getWordRanges(numSlides);
-      const hookExample = getRandomHook();
 
       // Obtener configuraciones de estilo
       const contentStyle = contentStyles[contentType] || contentStyles.auto;
@@ -171,24 +133,35 @@ SECCIÓN 1 - TÍTULO (para el post de TikTok):
 SECCIÓN 2 - SLIDES (${numSlides} slides numerados):
 - ${numSlides} slides numerados del 1 al ${numSlides}
 - Slide 1 (HOOK): ${wordRanges.hook}, una sola oración completa
+- CARACTERÍSTICAS DEL HOOK:
+  * Crear tensión narrativa desde la primera palabra
+  * Usar especificidad numérica cuando sea relevante
+  * Implicar conocimiento oculto o revelación inminente
+  * Conectar lo cósmico con experiencias cotidianas
+  * Sugerir patrones o sincronicidades
+- EVITAR EN EL HOOK:
+  * Frases sobre casualidad o "no es coincidencia"
+  * Referencias a "justo ahora" o "en este momento"
+  * Preguntas o clichés espirituales comunes
 - Slides 2-${numSlides}: ${wordRanges.body} cada uno, una oración completa por slide
 - TODO en minúsculas, sin emojis
-- IMPORTANTE: NO uses comillas ("") alrededor del contenido
-- Ejemplo de hook viral: "${hookExample}"
+- NO uses comillas ("") alrededor del contenido
 - Cada slide debe fluir naturalmente al siguiente
 - Distribuye el contenido de forma orgánica en los ${numSlides} slides
 
 SECCIÓN 3 - DESCRIPCIÓN (caption de TikTok):
 - 20-40 palabras
-- 3-5 hashtags máximo al final
+- Exactamente 5 hashtags al final (obligatorio)
 - Tono casual con emojis permitidos
 
 IMPORTANTE:
-- Adapta el contenido naturalmente a ${numSlides} slides
-- No fuerces estructuras, deja que fluya
-- Mantén tensión y curiosidad en cada slide
-- El último slide debe cerrar con poder
-- Usa español neutro (entendible para toda Latinoamérica y España)`;
+- Sé creativo y original con cada hook - NO repitas patrones
+- Crea suspenso genuino, no fórmulas repetitivas
+- Mantén tensión narrativa progresiva en cada slide
+- El último slide debe cerrar con revelación poderosa
+- Usa español neutro (entendible para toda Latinoamérica y España)
+- SIEMPRE incluye exactamente 5 hashtags en la descripción
+- Varía el estilo del hook según el tema - hazlo único cada vez`;
 
       // Llamar al proxy en vez de directamente a Claude
       const response = await fetch(PROXY_URL, {
