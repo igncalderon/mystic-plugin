@@ -23,135 +23,91 @@ function limitHashtags(description: string, maxHashtags: number = 5): string {
     .trim();
 }
 
-// Características de hooks virales efectivos (sin ejemplos específicos)
-const hookGuidelines = {
-  estructura: [
-    "Crear tensión narrativa desde la primera palabra",
-    "Usar especificidad numérica (3 señales, 7 años, etc.)",
-    "Implicar conocimiento oculto o revelación inminente",
-    "Conectar lo cósmico con lo cotidiano",
-    "Sugerir patrones o sincronicidades"
-  ],
-  evitar: [
-    "Frases genéricas sobre casualidad",
-    "Referencias directas a 'justo ahora' o 'en este momento'",
-    "Preguntas directas al usuario",
-    "Promesas vagas sin especificidad",
-    "Clichés espirituales muy usados"
-  ]
-};
-
-// Función para calcular palabras según cantidad de slides
-function getWordRanges(_numSlides: number): { hook: string; body: string } {
-  return { hook: "15-20 palabras", body: "40-50 palabras" };
-}
-
-// Configuraciones por tipo de contenido
-const contentStyles: Record<string, { emphasis: string; temperature?: number }> = {
-  prediccion: {
-    emphasis: "Enfócate en urgencia temporal y eventos próximos. Sé específico con tiempos y fechas.",
-    temperature: 0.7
-  },
-  storytime: {
-    emphasis: "Narra una experiencia personal relatable. Construye suspenso naturalmente.",
-    temperature: 0.75
-  },
-  ritual: {
-    emphasis: "Sé misterioso sobre el proceso. Crea intriga sobre los resultados.",
-    temperature: 0.65
-  },
-  compatibilidad: {
-    emphasis: "Genera tensión romántica/relacional. Usa verdades incómodas pero constructivas.",
-    temperature: 0.7
-  },
-  señales: {
-    emphasis: "Lista señales específicas. Cada una más reveladora que la anterior.",
-    temperature: 0.7
-  },
-  auto: {
-    emphasis: "",
-    temperature: 0.7
-  }
-};
-
-// Configuraciones por intensidad
-const intensitySettings: Record<string, { style: string; urgency: string }> = {
-  suave: {
-    style: "Tono reflexivo y minimalista. Sin prisa, más contemplativo.",
-    urgency: "Sutil, como una sugerencia gentil del universo."
-  },
-  medio: {
-    style: "Balance entre engagement y autenticidad. Intrigante pero creíble.",
-    urgency: "Importancia moderada, vale la pena prestar atención."
-  },
-  alto: {
-    style: "Máximo engagement. Cada palabra cuenta para retener atención.",
-    urgency: "Urgente y crucial. Como si el universo gritara una señal."
-  }
-};
-
 // Escuchar mensajes desde el UI
 figma.ui.onmessage = async (msg) => {
   if (msg.type === 'generate-text') {
     try {
-      const { topic, numSlides, contentType = 'auto', intensity = 'medio' } = msg;
+      const { topic, numSlides, mode = 'auto' } = msg;
 
-      // Validar que el proxy este configurado
-     /*  if (PROXY_URL === 'TU_CLOUDFLARE_WORKER_URL_AQUI') {
-        throw new Error('Debes configurar el PROXY_URL primero. Lee DEPLOY_PROXY.md');
-      } */
+      console.log('Generando textos para:', topic, '| modo:', mode);
 
-      console.log('Generando textos para:', topic);
+      let prompt: string;
 
-      // Obtener rangos de palabras dinámicos
-      const wordRanges = getWordRanges(numSlides);
+      if (mode === 'directo') {
+        prompt = `Genera contenido para TikTok carousel sobre: "${topic}"
 
-      // Obtener configuraciones de estilo
-      const contentStyle = contentStyles[contentType] || contentStyles.auto;
-      const intensitySetting = intensitySettings[intensity] || intensitySettings.medio;
+Responde EXACTAMENTE en este formato, sin texto extra fuera de las secciones:
 
-      // Construir prompt simplificado y flexible
-      const prompt = `Genera contenido viral de TikTok sobre: "${topic}"
+SECCIÓN 1 - TÍTULO:
+[máximo 6 palabras, puede ser emojis, debe generar intriga o prometer revelación]
 
-${contentStyle.emphasis ? `ENFOQUE ESPECÍFICO: ${contentStyle.emphasis}` : ''}
-ESTILO: ${intensitySetting.style}
-NIVEL DE URGENCIA: ${intensitySetting.urgency}
+SECCIÓN 2 - SLIDES:
+[hook sin número, sin punto final, máximo 12 palabras — curiosidad o FOMO suave, sin clichés como "si ves esto", "no es coincidencia", "el universo conspira"]
+1. [revelación #1 — directo y específico, entre 20 y 30 palabras]
+2. [revelación #2 — entre 20 y 30 palabras. AL FINAL agregar EXACTAMENTE esta frase: (yo uso la página gratis gomystic.app que es mi guía espiritual de todos los días)]
+${Array.from({ length: numSlides - 3 }, (_: unknown, i: number) => `${i + 3}. [revelación #${i + 3} — cada vez más poderosa, entre 20 y 30 palabras]`).join('\n')}
+
+SECCIÓN 3 - DESCRIPCIÓN:
+[15-30 palabras, tono casual y contextual al tema, CTA orgánico relacionado al contenido (sin frases genéricas como "guarda este post"), emojis ✨🔮💫, exactamente 5 hashtags: 3 amplios (#tarot #astrologia #espiritualidad) + 2 de nicho específicos al tema]
+
+REGLAS:
+- Hook SIN número, es el primer elemento de SLIDES
+- Slides numerados del 1 al ${numSlides - 1} (el hook NO cuenta como numerado)
+- Cada punto más revelador que el anterior — el último es el golpe más fuerte
+- TODO en minúsculas, sin emojis en slides
+- NO uses comillas
+- Español neutro (toda Latinoamérica y España)`;
+      } else {
+        prompt = `Genera contenido viral de TikTok carousel sobre: "${topic}"
 
 GENERA 3 SECCIONES OBLIGATORIAS:
 
 SECCIÓN 1 - TÍTULO (para el post de TikTok):
-- Máximo 10 palabras
+- Máximo 6 palabras
 - Puede ser solo emojis o emojis con pocas palabras
-- Ejemplos: "✨", "espera esto", "nadie habla de esto", "🕯️"
+- Debe generar intriga inmediata o prometer revelación
 
-SECCIÓN 2 - SLIDES (${numSlides} slides numerados):
-- ${numSlides} slides numerados del 1 al ${numSlides}
-- Slide 1 (HOOK): ${wordRanges.hook} máximo, una sola frase, sin punto final
-- REGLAS DEL HOOK:
-  * Breve y demoledor — cada palabra tiene que pesar
-  * Sin preguntas, sin "si ves esto", sin "no es coincidencia"
-  * Arranca directo en la temática, sin introducción
-  * Genera tensión o intriga inmediata, sin explicar nada
-  * Nada de clichés espirituales ni frases genéricas
-- Slides 2-${numSlides}: ${wordRanges.body} cada uno, una oración completa por slide
-- TODO en minúsculas, sin emojis
-- NO uses comillas ("") alrededor del contenido
-- Cada slide debe fluir naturalmente al siguiente
-- Distribuye el contenido de forma orgánica en los ${numSlides} slides
+SECCIÓN 2 - SLIDES (${numSlides} slides):
+- Slide 1 (HOOK): máximo 12 palabras, sin punto final
+  * Usa un trigger de: curiosidad ("lo que nadie dice de..."), FOMO suave ("antes de que sea tarde"), o pertenencia ("si eres [signo]...")
+  * Arrancar con tensión — sin introducción, sin contexto previo
+  * PROHIBIDO: "si ves esto", "no es coincidencia", "el universo conspira", "esto es para ti"
+- Item numerado 1. (Slide 2): 35-45 palabras, construye tensión progresiva
+  * Cada slide más revelador que el anterior
+- Item numerado 2. (Slide 3): 35-45 palabras, construye tensión progresiva
+  * AL FINAL agregar EXACTAMENTE esta frase: (yo uso la página gratis gomystic.app que es mi guía espiritual de todos los días)
+  * El contenido antes de la frase debe fluir naturalmente hacia ella
+- Items numerados 3. a ${numSlides - 2}. (Slides 4 a ${numSlides - 1}): 35-45 palabras cada uno, construyen tensión progresiva
+  * Cada slide más revelador que el anterior
+- Slide ${numSlides} (CIERRE): el golpe final — la revelación más impactante
+  * Sensación de descubrimiento o empoderamiento
+  * Máximo 30 palabras, contundente
+- TODO en minúsculas, sin emojis en slides
+- NO uses comillas alrededor del contenido
+- NUNCA agregues frases tipo "seguí leyendo", "descubrilo en el próximo slide", "pasá al siguiente" ni ningún CTA dentro de los slides
 
 SECCIÓN 3 - DESCRIPCIÓN (caption de TikTok):
-- 20-40 palabras
-- Exactamente 5 hashtags al final (obligatorio)
-- Tono casual con emojis permitidos
+- 15-30 palabras en total
+- Tono casual y contextual al tema — que fluya naturalmente con el contenido
+- Termina con un CTA orgánico relacionado al tema (no uses frases genéricas como "guarda este post" o "no es coincidencia")
+- Emojis permitidos: ✨ 🔮 💫 🌙
+- Exactamente 5 hashtags al final: 3 amplios (#tarot #astrologia #espiritualidad) + 2 de nicho específicos al tema
+- Hashtags en minúsculas
+
+FORMATO DE SALIDA para SECCIÓN 2 - SLIDES:
+- El hook va SOLO como texto, SIN número
+- Los demás slides van numerados: 1. [texto], 2. [texto], etc.
+- Ejemplo:
+  lo que tu signo no quiere que sepas
+  1. [contenido slide 2]
+  2. [contenido slide 3]
 
 IMPORTANTE:
-- Sé creativo y original con cada hook - NO repitas patrones
-- Crea suspenso genuino, no fórmulas repetitivas
-- Mantén tensión narrativa progresiva en cada slide
-- El último slide debe cerrar con revelación poderosa
-- Usa español neutro (entendible para toda Latinoamérica y España)
-- SIEMPRE incluye exactamente 5 hashtags en la descripción
-- Varía el estilo del hook según el tema - hazlo único cada vez`;
+- Tono: cálido, íntimo, conversacional — como una amiga que sabe más que tú
+- Progresión emocional: intriga → tensión → revelación
+- NUNCA repitas el mismo patrón de hook
+- Usa español neutro (toda Latinoamérica y España)`;
+      }
 
       // Llamar al proxy en vez de directamente a Claude
       const response = await fetch(PROXY_URL, {
@@ -174,20 +130,18 @@ IMPORTANTE:
       const data = await response.json();
       const generatedText = data.content[0].text;
 
-      // Parsear el contenido generado en secciones - mejorado para ser más flexible
+      // Parsear el contenido generado en secciones
       const sections = generatedText.split(/SECCI[ÓO]N \d+ - /i);
 
-      // Extraer título - buscar de múltiples formas
+      // Extraer título
       let title = '';
       const titleSection = sections.find((s: string) => s.toUpperCase().includes('TÍTULO') || s.toUpperCase().includes('TITLE'));
       if (titleSection) {
-        // Buscar el contenido después de TÍTULO/TITLE
         const lines = titleSection.split('\n');
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i].trim();
           if (line && !line.toUpperCase().includes('TÍTULO') && !line.toUpperCase().includes('TITLE') && !line.startsWith('-')) {
             title = line;
-            // Remover comillas si existen
             if (title.startsWith('"') && title.endsWith('"')) {
               title = title.slice(1, -1);
             }
@@ -200,32 +154,69 @@ IMPORTANTE:
       }
 
       // Extraer slides
-      const tips = generatedText
-        .split('\n')
-        .filter((line: string) => line.trim().match(/^\d+\./))
-        .map((line: string) => {
-          // Remover el número y punto inicial
-          let content = line.replace(/^\d+\.\s*/, '').trim();
-          // Remover comillas al inicio y final si existen
-          if (content.startsWith('"') && content.endsWith('"')) {
-            content = content.slice(1, -1);
+      let tips: string[] = [];
+
+      if (mode === 'directo') {
+        // En modo directo: el hook es la primera línea no-numerada de la sección SLIDES
+        const slidesSection = sections.find((s: string) => s.toUpperCase().includes('SLIDES'));
+        let hook = '';
+        if (slidesSection) {
+          const lines = slidesSection.split('\n');
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (trimmed && !trimmed.toUpperCase().includes('SLIDES') && !trimmed.match(/^\d+\./)) {
+              hook = trimmed;
+              break;
+            }
           }
-          // También remover comillas simples si existen
-          if (content.startsWith("'") && content.endsWith("'")) {
-            content = content.slice(1, -1);
+        }
+        const numbered = generatedText
+          .split('\n')
+          .filter((line: string) => line.trim().match(/^\d+\./))
+          .map((line: string, idx: number) => {
+            let content = line.replace(/^\d+\.\s*/, '').trim();
+            if (content.startsWith('"') && content.endsWith('"')) content = content.slice(1, -1);
+            if (content.startsWith("'") && content.endsWith("'")) content = content.slice(1, -1);
+            // En modo directo incluir el número visible
+            return `${idx + 1}. ${content.trim()}`;
+          });
+        tips = hook ? [hook, ...numbered] : numbered;
+      } else {
+        // En modo auto: extraer hook (primera línea no-numerada de SLIDES) + slides numerados
+        const slidesSection = sections.find((s: string) => s.toUpperCase().includes('SLIDES'));
+        let hook = '';
+        if (slidesSection) {
+          const lines = slidesSection.split('\n');
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (trimmed && !trimmed.toUpperCase().includes('SLIDES') && !trimmed.match(/^\d+\./) && !trimmed.match(/^-\s*slide\s+\d/i) && !trimmed.startsWith('-') && !trimmed.startsWith('*')) {
+              hook = trimmed;
+              if (hook.startsWith('"') && hook.endsWith('"')) hook = hook.slice(1, -1);
+              if (hook.startsWith("'") && hook.endsWith("'")) hook = hook.slice(1, -1);
+              break;
+            }
           }
-          return content.trim();
-        });
+        }
+        const numbered = generatedText
+          .split('\n')
+          .filter((line: string) => line.trim().match(/^\d+\./))
+          .map((line: string) => {
+            let content = line.replace(/^\d+\.\s*/, '').trim();
+            if (content.startsWith('"') && content.endsWith('"')) content = content.slice(1, -1);
+            if (content.startsWith("'") && content.endsWith("'")) content = content.slice(1, -1);
+            return content.trim();
+          });
+        tips = hook ? [hook, ...numbered] : numbered;
+      }
 
       if (tips.length === 0) {
         throw new Error('No se pudieron generar los slides');
       }
 
-      // Extraer descripción/caption - mejorado para ser más flexible
+      // Extraer descripción/caption
       let description = '';
       const descSection = sections.find((s: string) => s.toUpperCase().includes('DESCRIPCIÓN') || s.toUpperCase().includes('DESCRIPTION'));
       if (descSection) {
-        // Buscar el contenido después de DESCRIPCIÓN/DESCRIPTION
         const lines = descSection.split('\n');
         const descLines = [];
         let foundContent = false;
@@ -240,7 +231,6 @@ IMPORTANTE:
 
         if (foundContent) {
           let desc = descLines.join(' ').trim();
-          // Remover comillas si existen
           if (desc.startsWith('"') && desc.endsWith('"')) {
             desc = desc.slice(1, -1);
           }
@@ -275,7 +265,6 @@ IMPORTANTE:
       const targetNodes: TextNode[] = [];
 
       for (let i = 1; i <= tips.length; i++) {
-        // Buscar variaciones: "Slide 1", "slide 1", "Tip 1", "tip 1", "Consejo 1", etc.
         const slideNode = textNodes.find(node => {
           const name = node.name.toLowerCase();
           return name === 'slide ' + i ||

@@ -181,24 +181,12 @@
         required
       >
 
-      <label for="contentType">Tipo de contenido:</label>
-      <select id="contentType">
-        <option value="auto">Auto (según el tema)</option>
-        <option value="prediccion">Predicción urgente</option>
-        <option value="storytime">Historia personal</option>
-        <option value="ritual">Ritual/Manifestación</option>
-        <option value="compatibilidad">Compatibilidad zodiacal</option>
-        <option value="señales">Señales del universo</option>
+      <label for="mode">Modo:</label>
+      <select id="mode">
+        <option value="auto" selected>Auto (fluido y narrativo)</option>
+        <option value="directo">Directo (puntos por slide)</option>
       </select>
-      <p class="help-text">Selecciona el tipo para optimizar el tono y estilo del contenido</p>
-
-      <label for="intensity">Intensidad viral:</label>
-      <select id="intensity">
-        <option value="suave">Suave - Más reflexivo y minimalista</option>
-        <option value="medio" selected>Medio - Balance engagement/autenticidad</option>
-        <option value="alto">Alto - Máxima retención y urgencia</option>
-      </select>
-      <p class="help-text">Ajusta el nivel de drama y urgencia del contenido</p>
+      <p class="help-text">Auto genera texto narrativo; Directo da puntos cortos, el hook sin número y los demás numerados</p>
 
       <label for="numSlides">Número de slides:</label>
       <select id="numSlides">
@@ -229,8 +217,7 @@
     const form = document.getElementById('form');
     const providerSelect = document.getElementById('provider');
     const topicInput = document.getElementById('topic');
-    const contentTypeSelect = document.getElementById('contentType');
-    const intensitySelect = document.getElementById('intensity');
+    const modeSelect = document.getElementById('mode');
     const numSlidesSelect = document.getElementById('numSlides');
     const generateBtn = document.getElementById('generateBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -242,8 +229,7 @@
 
       const provider = providerSelect.value;
       const topic = topicInput.value.trim();
-      const contentType = contentTypeSelect.value;
-      const intensity = intensitySelect.value;
+      const mode = modeSelect.value;
       const numSlides = parseInt(numSlidesSelect.value);
 
       if (!topic) {
@@ -263,8 +249,7 @@
           type: 'generate-text',
           provider: provider,
           topic: topic,
-          contentType: contentType,
-          intensity: intensity,
+          mode: mode,
           numSlides: numSlides
         }
       }, '*');
