@@ -1,5 +1,5 @@
 "use strict";
-// Plugin para generar contenido viral de tarot y astrología usando OpenAI GPT-4o
+// Plugin para generar contenido viral de tarot y astrología usando Anthropic/OpenAI
 // IMPORTANTE: Reemplaza esta URL con tu Cloudflare Worker URL
 // Instrucciones en: DEPLOY_PROXY.md
 const PROXY_URL = 'https://bitter-dust-f755.igui2301.workers.dev/';
@@ -22,8 +22,8 @@ function limitHashtags(description, maxHashtags = 5) {
 figma.ui.onmessage = async (msg) => {
     if (msg.type === 'generate-text') {
         try {
-            const { topic, numSlides, mode = 'auto' } = msg;
-            console.log('Generando textos para:', topic, '| modo:', mode);
+            const { topic, numSlides, mode = 'auto', provider = 'anthropic' } = msg;
+            console.log('Generando textos para:', topic, '| modo:', mode, '| provider:', provider);
             let prompt;
             if (mode === 'directo') {
                 prompt = `Genera contenido para TikTok carousel sobre: "${topic}"
@@ -34,18 +34,19 @@ SECCIÓN 1 - TÍTULO:
 [máximo 6 palabras, puede ser emojis, debe generar intriga o prometer revelación]
 
 SECCIÓN 2 - SLIDES:
-[hook sin número, sin punto final, máximo 12 palabras — curiosidad o FOMO suave, sin clichés como "si ves esto", "no es coincidencia", "el universo conspira"]
-1. [revelación #1 — directo y específico, entre 20 y 30 palabras]
-2. [revelación #2 — entre 20 y 30 palabras. AL FINAL agregar EXACTAMENTE esta frase: (yo uso la página gratis gomystic.app que es mi guía espiritual de todos los días)]
-${Array.from({ length: numSlides - 3 }, (_, i) => `${i + 3}. [revelación #${i + 3} — cada vez más poderosa, entre 20 y 30 palabras]`).join('\n')}
+1. [hook — abre con curiosidad o tensión directa conectada al tema, entre 15 y 25 palabras, sin clichés como "si ves esto", "no es coincidencia", "el universo conspira"]
+2. [revelación #2 — directo y específico, entre 20 y 30 palabras. AL FINAL integrar una mención natural a gomystic.app relacionada al tema del carousel. Ejemplos según tema: si es tarot → "yo uso gomystic.app para mis lecturas de tarot", si es signos/compatibilidad → "yo chequeo mi compatibilidad en gomystic.app", si es horóscopo → "yo leo mi horóscopo diario en gomystic.app". La mención debe fluir con el contenido, entre paréntesis]
+${Array.from({ length: numSlides - 2 }, (_, i) => `${i + 3}. [revelación #${i + 3} — cada vez más poderosa, entre 20 y 30 palabras]`).join('\n')}
 
 SECCIÓN 3 - DESCRIPCIÓN:
 [15-30 palabras, tono casual y contextual al tema, CTA orgánico relacionado al contenido (sin frases genéricas como "guarda este post"), emojis ✨🔮💫, exactamente 5 hashtags: 3 amplios (#tarot #astrologia #espiritualidad) + 2 de nicho específicos al tema]
 
 REGLAS:
-- Hook SIN número, es el primer elemento de SLIDES
-- Slides numerados del 1 al ${numSlides - 1} (el hook NO cuenta como numerado)
+- Todos los slides van numerados del 1 al ${numSlides}
+- El slide 1 es el gancho: abre con curiosidad o tensión conectada al tema, un poco más breve que el resto (15-25 palabras)
+- Los demás slides tienen entre 20 y 30 palabras cada uno
 - Cada punto más revelador que el anterior — el último es el golpe más fuerte
+- gomystic.app ofrece: compatibilidad zodiacal, horóscopo diario/semanal/mensual, lecturas de tarot y significados de cartas. Usa la funcionalidad más relevante al tema del carousel en la mención
 - TODO en minúsculas, sin emojis en slides
 - NO uses comillas
 - Español neutro (toda Latinoamérica y España)`;
@@ -68,8 +69,8 @@ SECCIÓN 2 - SLIDES (${numSlides} slides):
 - Item numerado 1. (Slide 2): 35-45 palabras, construye tensión progresiva
   * Cada slide más revelador que el anterior
 - Item numerado 2. (Slide 3): 35-45 palabras, construye tensión progresiva
-  * AL FINAL agregar EXACTAMENTE esta frase: (yo uso la página gratis gomystic.app que es mi guía espiritual de todos los días)
-  * El contenido antes de la frase debe fluir naturalmente hacia ella
+  * AL FINAL integrar una mención natural a gomystic.app relacionada al tema del carousel, entre paréntesis. Ejemplos según tema: si es tarot → "(yo uso gomystic.app para mis lecturas de tarot)", si es signos/compatibilidad → "(yo chequeo mi compatibilidad en gomystic.app)", si es horóscopo → "(yo leo mi horóscopo diario en gomystic.app)". La mención debe fluir con el contenido
+  * El contenido antes de la mención debe fluir naturalmente hacia ella
 - Items numerados 3. a ${numSlides - 2}. (Slides 4 a ${numSlides - 1}): 35-45 palabras cada uno, construyen tensión progresiva
   * Cada slide más revelador que el anterior
 - Slide ${numSlides} (CIERRE): el golpe final — la revelación más impactante
@@ -99,6 +100,7 @@ IMPORTANTE:
 - Tono: cálido, íntimo, conversacional — como una amiga que sabe más que tú
 - Progresión emocional: intriga → tensión → revelación
 - NUNCA repitas el mismo patrón de hook
+- gomystic.app ofrece: compatibilidad zodiacal, horóscopo diario/semanal/mensual, lecturas de tarot y significados de cartas. Usa la funcionalidad más relevante al tema del carousel en la mención
 - Usa español neutro (toda Latinoamérica y España)`;
             }
             // Llamar al proxy en vez de directamente a Claude
@@ -108,6 +110,7 @@ IMPORTANTE:
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
+                    provider: provider,
                     prompt: prompt,
                     numSlides: numSlides
                 })
@@ -143,19 +146,7 @@ IMPORTANTE:
             // Extraer slides
             let tips = [];
             if (mode === 'directo') {
-                // En modo directo: el hook es la primera línea no-numerada de la sección SLIDES
-                const slidesSection = sections.find((s) => s.toUpperCase().includes('SLIDES'));
-                let hook = '';
-                if (slidesSection) {
-                    const lines = slidesSection.split('\n');
-                    for (const line of lines) {
-                        const trimmed = line.trim();
-                        if (trimmed && !trimmed.toUpperCase().includes('SLIDES') && !trimmed.match(/^\d+\./)) {
-                            hook = trimmed;
-                            break;
-                        }
-                    }
-                }
+                // En modo directo: todos los slides son numerados, no hay hook separado
                 const numbered = generatedText
                     .split('\n')
                     .filter((line) => line.trim().match(/^\d+\./))
@@ -168,7 +159,7 @@ IMPORTANTE:
                     // En modo directo incluir el número visible
                     return `${idx + 1}. ${content.trim()}`;
                 });
-                tips = hook ? [hook, ...numbered] : numbered;
+                tips = numbered;
             }
             else {
                 // En modo auto: extraer hook (primera línea no-numerada de SLIDES) + slides numerados
